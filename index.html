@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Tracker</title>
+<style>
+:root{--bg:#eef3ef;--ink:#17281f;--line:#b9cbbf;--go:#176b47;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#132019;--ink:#e6f0e9;--line:#3b5345;--go:#62c795;color-scheme:dark}}
+body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:28rem;margin:auto;padding:1rem}
+input,button{font:inherit;padding:.7rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input{width:100%;box-sizing:border-box;margin-bottom:.5rem}
+#total{font-size:2.5rem;font-weight:700;color:var(--go);margin:.5rem 0 1rem}
+li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--line);padding:.5rem 0}
+ul{list-style:none;padding:0}
+li span{flex:1;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Expense Tracker</h1>
+<div>Total spent</div>
+<div id="total" aria-live="polite">0.00</div>
+<form id="form">
+  <input id="name" placeholder="What did you buy?" aria-label="Item" required>
+  <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount" required>
+  <button>Add expense</button>
+</form>
+<ul id="list"></ul>
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+try { items = JSON.parse(localStorage.getItem('expenses')) || []; } catch (e) {}
+
+function render() {
+  $('list').textContent = '';
+  items.forEach((item, i) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.onclick = () => { items.splice(i, 1); render(); };
+    li.append(name, item.amount.toFixed(2), del);
+    $('list').append(li);
+  });
+  $('total').textContent = items.reduce((sum, x) => sum + x.amount, 0).toFixed(2);
+  try { localStorage.setItem('expenses', JSON.stringify(items)); } catch (e) {}
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  items.push({ name: $('name').value.trim(), amount: Number($('amount').value) });
+  e.target.reset();
+  render();
+};
+render();
+</script>
+</body>
+</html>
